@@ -27,6 +27,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSyn
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MODEL_VERSION, boardIssue, buildRadar, dataScript, parseSnapshot } from './lib/model.ts';
+import { buildInsights, insightLines } from './lib/insights.ts';
 import { buildDossier } from './vendor/makefun-board.ts';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -94,8 +95,10 @@ writeFileSync(
 );
 
 const top = board[0]!;
+const insights = buildInsights(board);
 process.stdout.write(
   `token radar (${MODEL_VERSION}): ${snapshot.protocols.length} protocols, ${snapshot.watchlist.length} on the watchlist, ${board.length} rows scored (${radar.early_size} early below the floor, ${radar.above_floor_size} above the floor off the watchlist, ${radar.live_size} live-token set aside)\n` +
     `token radar (${MODEL_VERSION}): rank 1 is ${top.name} (${top.slug}) at $${top.implied_value_usd.toLocaleString('en-US')} implied value\n` +
+    insightLines(insights).map((line) => `${line}\n`).join('') +
     `token radar (${MODEL_VERSION}): wrote ${join(outDir, 'board.json')}, ${join(outDir, 'data.js')}, ${join(outDir, 'dashboard')} (${dashFiles.length} files), ${join(outDir, 'screenshots')} (${shots.length} images) and ${join(outDir, 'dossier.json')}\n`,
 );
